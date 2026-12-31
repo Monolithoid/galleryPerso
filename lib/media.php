@@ -116,6 +116,34 @@ function GetGalleryLabel($RootName)
         return isset($Labels[$RootName]) ? $Labels[$RootName] : $RootName;
 }
 
+// Links to galleries hosted elsewhere, listed after the local ones:
+// SITEIMAGEPERSO_LINKS="Label=https://example.com/;Other label=https://example.org/"
+function GetExternalGalleryLinks()
+{
+        $Links = array();
+
+        foreach (explode(';', (string) getenv('SITEIMAGEPERSO_LINKS')) as $Pair)
+        {
+                $Parts = explode('=', $Pair, 2);
+
+                if (count($Parts) !== 2)
+                {
+                        continue;
+                }
+
+                $Label = trim($Parts[0]);
+                $Url = trim($Parts[1]);
+
+                // Web addresses only: no "javascript:" or other schemes
+                if (($Label !== '') && (preg_match('#^https?://#i', $Url) === 1))
+                {
+                        $Links[] = array('label' => $Label, 'url' => $Url);
+                }
+        }
+
+        return $Links;
+}
+
 function IsIgnoredMediaEntry($Name)
 {
         if (($Name === '') || ($Name[0] === '.') || ($Name[0] === '@'))

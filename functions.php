@@ -271,12 +271,15 @@ function RenderAlbumCards($Gallery, $Albums)
 
         foreach ($Albums as $Album)
         {
-                $Cover = FindAlbumCover($Album['path']);
-                $Manifest = LoadAlbumManifest($Album['path']);
+                // An external link has an address, but no folder: no cover, no count
+                $IsLink = isset($Album['url']);
+                $Cover = $IsLink ? NULL : FindAlbumCover($Album['path']);
+                $Manifest = $IsLink ? NULL : LoadAlbumManifest($Album['path']);
                 $Count = ($Manifest !== NULL) ? count($Manifest['items']) : 0;
 
                 $AlbumGallery = isset($Album['gallery']) ? $Album['gallery'] : $Gallery;
-                $Html .= '<li><a class="album-card" href="' . EscapeHtml(GetAlbumUrl($AlbumGallery, $Album['path'])) . '">';
+                $Url = $IsLink ? $Album['url'] : GetAlbumUrl($AlbumGallery, $Album['path']);
+                $Html .= '<li><a class="album-card" href="' . EscapeHtml($Url) . '">';
 
                 if ($Cover !== NULL)
                 {
