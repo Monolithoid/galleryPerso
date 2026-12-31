@@ -2,6 +2,7 @@
 require_once __DIR__ . '/lib/media.php';
 require_once __DIR__ . '/lib/likes.php';
 require_once __DIR__ . '/lib/rotations.php';
+require_once __DIR__ . '/lib/links.php';
 
 function GetNotEmpty($Value, $DefaultValue)
 {
@@ -271,12 +272,16 @@ function RenderAlbumCards($Gallery, $Albums)
 
         foreach ($Albums as $Album)
         {
-                $Cover = FindAlbumCover($Album['path']);
-                $Manifest = LoadAlbumManifest($Album['path']);
+                // An external link has no folder: its cover comes from the linked site
+                $IsLink = isset($Album['url']);
+                $Cover = $IsLink ? FindLinkImage($Album['url']) : FindAlbumCover($Album['path']);
+                $Manifest = $IsLink ? NULL : LoadAlbumManifest($Album['path']);
                 $Count = ($Manifest !== NULL) ? count($Manifest['items']) : 0;
 
                 $AlbumGallery = isset($Album['gallery']) ? $Album['gallery'] : $Gallery;
-                $Html .= '<li><a class="album-card" href="' . EscapeHtml(GetAlbumUrl($AlbumGallery, $Album['path'])) . '">';
+                $Url = $IsLink ? $Album['url'] : GetAlbumUrl($AlbumGallery, $Album['path']);
+                $Class = $IsLink ? 'album-card album-card--link' : 'album-card';
+                $Html .= '<li><a class="' . $Class . '" href="' . EscapeHtml($Url) . '">';
 
                 if ($Cover !== NULL)
                 {

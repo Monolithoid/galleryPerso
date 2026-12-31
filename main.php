@@ -9,6 +9,8 @@ foreach (GetGalleryRootNames() as $RootName)
                 $Galleries[] = array('label' => GetGalleryLabel($RootName), 'path' => './' . $RootName, 'gallery' => './' . $RootName);
         }
 }
+
+$Galleries = array_merge($Galleries, GetExternalGalleryLinks());
 ?>
 <?php if (is_file('./ImagesSite/MainPhoto.jpg')): ?>
 <section class="home-hero">

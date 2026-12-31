@@ -34,6 +34,7 @@ if (PHP_SAPI !== 'cli')
 
 require_once __DIR__ . '/../lib/media.php';
 require_once __DIR__ . '/../lib/rotations.php';
+require_once __DIR__ . '/../lib/links.php';
 
 // Version 5: no more captions, the caption field is removed from the records
 define('PROCESSOR_VERSION', 5);
@@ -820,6 +821,11 @@ function RunOnce()
 
         $Statistics = array('albums' => 0, 'processed' => 0, 'failed' => 0, 'failures' => array());
         $BaseDirectory = GetMediaBaseDirectory();
+
+        foreach (RefreshLinkImages() as $Message)
+        {
+                LogLine($Message);
+        }
 
         foreach (GetGalleryRootNames() as $RootName)
         {
