@@ -61,7 +61,7 @@ The `Legend/`, `Small/` and `Middle/` folders of the old site are neither read n
 - `ImagesSite/MainPhoto.jpg` (folder to create, not in the repository) is shown at the top of the home page if it exists.
 - `main.php` lists the news, to update by hand.
 - Gallery names are set in `GetGalleryLabel()` (`lib/media.php`) or with `SITEIMAGEPERSO_GALLERY_LABELS="GalleryPhotos=Galerie des gosses;GalleryCreative=Galerie des glaces"`.
-- Galleries hosted elsewhere can be listed after the local ones with `SITEIMAGEPERSO_LINKS="Label=https://example.com/;Other label=https://example.org/"` (`http` and `https` addresses only).
+- Galleries hosted elsewhere can be listed after the local ones with `SITEIMAGEPERSO_LINKS="Label=https://example.com/;Other label=https://example.org/"` (`http` and `https` addresses only). Each card shows the preview image (`og:image`) of the linked site, fetched daily by the media processor, and stays blank if the site does not provide one.
 - `header.php` and `css/style.css` let you adapt the banner and the overall look (the colours are grouped at the top of `css/style.css`).
 
 ## Secured diagnostics

@@ -268,6 +268,14 @@ img
         background: var(--blue-light);
 }
 
+/* Site previews are shown whole, on white (also when there is none) */
+.album-card--link img,
+.album-card--link .album-card__empty
+{
+        object-fit: contain;
+        background: var(--surface);
+}
+
 .album-card__title
 {
         padding: 0.55rem 0.7rem 0;
