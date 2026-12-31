@@ -3,8 +3,8 @@
  * Preview image of the external gallery links (SITEIMAGEPERSO_LINKS).
  *
  * The background processor reads the "og:image" announced by the linked page,
- * the one messaging apps show, and keeps a copy in the cache. Without it,
- * the card stays blank.
+ * the one messaging apps show, or else its "apple-touch-icon", and keeps a
+ * copy in the cache. Without either, the card stays blank.
  */
 
 require_once __DIR__ . '/media.php';
@@ -70,25 +70,38 @@ function ResolveLinkAddress($PageUrl, $Address)
         return $Root . substr($Path, 0, strrpos($Path, '/') + 1) . $Address;
 }
 
-// Address of the "og:image" of a page, or NULL
-function ExtractPreviewImageAddress($Html, $PageUrl)
+// Address held by an attribute of the first tag matching the pattern, or NULL
+function ExtractTagAddress($Html, $TagPattern, $Attribute, $PageUrl)
 {
-        preg_match_all('#<meta\s[^>]*>#i', $Html, $Tags);
+        preg_match_all('#<(?:meta|link)\s[^>]*>#i', $Html, $Tags);
 
         foreach ($Tags[0] as $Tag)
         {
-                if (preg_match('#\s(?:property|name)\s*=\s*["\']og:image["\']#i', $Tag) !== 1)
+                if (preg_match($TagPattern, $Tag) !== 1)
                 {
                         continue;
                 }
 
-                if (preg_match('#\scontent\s*=\s*(["\'])(.*?)\1#is', $Tag, $Matches) === 1)
+                if (preg_match('#\s' . $Attribute . '\s*=\s*(["\'])(.*?)\1#is', $Tag, $Matches) === 1)
                 {
                         return ResolveLinkAddress($PageUrl, trim(html_entity_decode($Matches[2], ENT_QUOTES | ENT_HTML5)));
                 }
         }
 
         return NULL;
+}
+
+// Address of the "og:image" of a page, else of its "apple-touch-icon", or NULL
+function ExtractPreviewImageAddress($Html, $PageUrl)
+{
+        $Address = ExtractTagAddress($Html, '#^<meta\b.*\s(?:property|name)\s*=\s*["\']og:image["\']#is', 'content', $PageUrl);
+
+        if ($Address !== NULL)
+        {
+                return $Address;
+        }
+
+        return ExtractTagAddress($Html, '#^<link\b.*\srel\s*=\s*["\']apple-touch-icon["\']#is', 'href', $PageUrl);
 }
 
 // busybox wget handles HTTPS without an extra PHP extension
